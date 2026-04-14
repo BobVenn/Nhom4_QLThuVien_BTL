@@ -10,7 +10,7 @@ namespace QuanLyMuonTraSach_Nhom4.DAL
 {
     public class DataConnection
     {
-        string strCon = @"Data Source=NAMKHANH\SQLEXPRESS01;Initial Catalog=QuanLyMuonTraSach_Nhom4;Integrated Security=True";
+        string strCon = @"Data Source=DESKTOP-3G92M40\SQLEXPRESS;Initial Catalog=QuanLyMuonTraSach_Nhom4;Integrated Security=True";
 
         public SqlConnection getConnect()
         {

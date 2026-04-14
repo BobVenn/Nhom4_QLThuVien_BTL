@@ -18,7 +18,79 @@ namespace QuanLyMuonTraSach_Nhom4
         public frmDocGia()
         {
             InitializeComponent();
+
+            // GỌI HÀM LÀM ĐẸP GIAO DIỆN NGAY KHI KHỞI TẠO FORM
+            CaiDatGiaoDien();
         }
+
+        // =========================================================
+        // HÀM MỚI THÊM: CHUYÊN DÙNG ĐỂ TRANG TRÍ GIAO DIỆN BẰNG CODE
+        // =========================================================
+        private void CaiDatGiaoDien()
+        {
+            // 1. Chỉnh Form nền trắng xám hiện đại, font chữ Segoe UI
+            this.BackColor = Color.WhiteSmoke;
+            this.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
+
+            // 2. Làm phẳng và tô màu các Nút bấm (Button)
+            Button[] buttons = { btnThem, btnSua, btnXoa, btnLamMoi, btnTimKiem };
+            foreach (Button btn in buttons)
+            {
+                if (btn == null) continue; // Tránh lỗi nếu nút chưa được kéo vào
+                btn.FlatStyle = FlatStyle.Flat;
+                btn.FlatAppearance.BorderSize = 0; // Bỏ viền
+                btn.Cursor = Cursors.Hand; // Hiện bàn tay khi di chuột
+                btn.Font = new Font("Segoe UI", 10F, FontStyle.Bold); // Chữ in đậm
+                btn.ForeColor = Color.White; // Chữ màu trắng
+            }
+
+            // Set màu riêng cho từng nút cho giống phong cách hiện đại
+            if (btnThem != null) btnThem.BackColor = Color.MediumSeaGreen; // Xanh lá
+            if (btnSua != null) btnSua.BackColor = Color.SteelBlue; // Xanh dương
+            if (btnXoa != null) btnXoa.BackColor = Color.IndianRed; // Đỏ
+            if (btnLamMoi != null)
+            {
+                btnLamMoi.BackColor = Color.LightGray; // Xám nhạt
+                btnLamMoi.ForeColor = Color.Black; // Chữ đen
+            }
+            if (btnTimKiem != null)
+            {
+                btnTimKiem.BackColor = Color.LightGray;
+                btnTimKiem.ForeColor = Color.Black;
+            }
+
+            // 3. Phù phép cho DataGridView (Bảng dữ liệu)
+            DataGridView[] dgvs = { dgvDocGia, dgvPhieuMuon };
+            foreach (DataGridView dgv in dgvs)
+            {
+                if (dgv == null) continue;
+
+                dgv.BackgroundColor = Color.White;
+                dgv.BorderStyle = BorderStyle.None;
+
+                // Chỉ kẻ đường ngang mỏng giữa các hàng
+                dgv.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+                dgv.GridColor = Color.LightGray;
+
+                // Màu khi bôi đen 1 dòng
+                dgv.DefaultCellStyle.SelectionBackColor = Color.SeaGreen;
+                dgv.DefaultCellStyle.SelectionForeColor = Color.White;
+
+                // Căn chỉnh hàng Tiêu đề (Header)
+                dgv.EnableHeadersVisualStyles = false;
+                dgv.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+                dgv.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(41, 57, 85); // Xanh đen
+                dgv.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+                dgv.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+                dgv.ColumnHeadersHeight = 40;
+
+                // Căn chỉnh các Dòng (Rows)
+                dgv.RowTemplate.Height = 35; // Nới rộng chiều cao dòng cho thoáng
+                dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect; // Click 1 ô là chọn cả dòng
+                dgv.RowHeadersVisible = false; // Ẩn cái cột mũi tên thừa thãi bên trái
+            }
+        }
+        // =========================================================
 
         private void frmDocGia_Load(object sender, EventArgs e)
         {
@@ -54,7 +126,6 @@ namespace QuanLyMuonTraSach_Nhom4
             dg.DiaChi = txtDiaChi.Text;
             dg.SDT = txtSDT.Text;
 
-            // Ở đây bạn cần đảm bảo trong DocGiaBUS đã có hàm SuadocGia
             if (dgBus.SuaDocGia(dg))
             {
                 MessageBox.Show("Cập nhật thông tin thành công!");
@@ -86,7 +157,6 @@ namespace QuanLyMuonTraSach_Nhom4
         private void btnTimKiem_Click(object sender, EventArgs e)
         {
             string keyword = txtTimKiem.Text;
-            // Gọi hàm tìm kiếm từ BUS (đảm bảo BUS đã viết hàm này)
             dgvDocGia.DataSource = dgBus.TimKiemDocGia(keyword);
         }
 
@@ -99,11 +169,18 @@ namespace QuanLyMuonTraSach_Nhom4
                 txtHoTen.Text = row.Cells["HoTen"].Value.ToString();
                 txtDiaChi.Text = row.Cells["DiaChi"].Value.ToString();
                 txtSDT.Text = row.Cells["SDT"].Value.ToString();
+
                 string maDG = txtMaDG.Text; // Lấy mã độc giả vừa chọn
                 PhieuMuonBUS pmBUS = new PhieuMuonBUS();
-                dgvPhieuMuon.DataSource = pmBUS.LayPhieuMuonTheoDocGia(maDG);
+
+                // Kiểm tra xem dgvPhieuMuon có tồn tại trên form không trước khi gán
+                if (dgvPhieuMuon != null)
+                {
+                    dgvPhieuMuon.DataSource = pmBUS.LayPhieuMuonTheoDocGia(maDG);
+                }
             }
         }
+
         private void XoaForm()
         {
             txtMaDG.Clear();
@@ -116,21 +193,21 @@ namespace QuanLyMuonTraSach_Nhom4
 
         private void btnLamMoi_Click(object sender, EventArgs e)
         {
-            // 1. Xóa trắng các ô nhập liệu
             XoaForm();
 
-            // 2. Tải lại dữ liệu mới nhất từ Database lên bảng
             try
             {
                 dgvDocGia.DataSource = dgBus.LayTatCaDocGia();
-
-                // Thông báo nhẹ để người dùng biết đã làm mới xong (tùy chọn)
-                // MessageBox.Show("Đã làm mới danh sách!");
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Lỗi khi làm mới: " + ex.Message);
             }
+        }
+
+        private void groupBox1_Enter(object sender, EventArgs e)
+        {
+
         }
     }
 }

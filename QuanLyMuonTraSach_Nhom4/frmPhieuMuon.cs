@@ -13,25 +13,85 @@ using System.Windows.Forms;
 
 namespace QuanLyMuonTraSach_Nhom4
 {
-   
     public partial class frmPhieuMuon : Form
     {
         DocGiaBUS dgBUS = new DocGiaBUS();
         SachBUS sBUS = new SachBUS();
         PhieuMuonBUS pmBUS = new PhieuMuonBUS();
+
         public frmPhieuMuon()
         {
             InitializeComponent();
+
+            // GỌI HÀM LÀM ĐẸP GIAO DIỆN NGAY KHI MỞ FORM
+            CaiDatGiaoDien();
         }
+
+        // =========================================================
+        // HÀM LÀM ĐẸP GIAO DIỆN CHO FORM PHIẾU MƯỢN
+        // =========================================================
+        private void CaiDatGiaoDien()
+        {
+            // 1. Chỉnh Form nền trắng xám hiện đại, font chữ Segoe UI
+            this.BackColor = Color.WhiteSmoke;
+            this.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
+
+            // 2. Làm phẳng và tô màu các Nút bấm (Button)
+            Button[] buttons = { btnThemSach, btnXoaDong, btnLapPhieu, btnHuy };
+            foreach (Button btn in buttons)
+            {
+                if (btn == null) continue;
+                btn.FlatStyle = FlatStyle.Flat;
+                btn.FlatAppearance.BorderSize = 0;
+                btn.Cursor = Cursors.Hand;
+                btn.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+                btn.ForeColor = Color.White;
+            }
+
+            // Set màu riêng cho từng nút
+            if (btnThemSach != null) btnThemSach.BackColor = Color.SteelBlue; // Xanh dương
+            if (btnXoaDong != null) btnXoaDong.BackColor = Color.IndianRed; // Đỏ
+            if (btnLapPhieu != null) btnLapPhieu.BackColor = Color.MediumSeaGreen; // Xanh lá (Nút chính)
+            if (btnHuy != null)
+            {
+                btnHuy.BackColor = Color.LightGray; // Xám nhạt
+                btnHuy.ForeColor = Color.Black;
+            }
+
+            // 3. Phù phép cho DataGridView (Bảng mượn tạm)
+            if (dgvMuonTam != null)
+            {
+                dgvMuonTam.BackgroundColor = Color.White;
+                dgvMuonTam.BorderStyle = BorderStyle.None;
+                dgvMuonTam.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+                dgvMuonTam.GridColor = Color.LightGray;
+
+                dgvMuonTam.DefaultCellStyle.SelectionBackColor = Color.SeaGreen;
+                dgvMuonTam.DefaultCellStyle.SelectionForeColor = Color.White;
+
+                dgvMuonTam.EnableHeadersVisualStyles = false;
+                dgvMuonTam.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+                dgvMuonTam.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(41, 57, 85);
+                dgvMuonTam.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+                dgvMuonTam.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+                dgvMuonTam.ColumnHeadersHeight = 40;
+
+                dgvMuonTam.RowTemplate.Height = 35;
+                dgvMuonTam.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+                dgvMuonTam.RowHeadersVisible = false;
+            }
+        }
+        // =========================================================
+
         private void LoadComboBoxData()
         {
             // 1. Đổ dữ liệu Độc Giả
-            cboDocGia.DataSource = dgBUS.LayTatCaDocGia(); // Kiểm tra đúng tên hàm trong DocGiaBUS của bạn nhé
-            cboDocGia.DisplayMember = "HoTen";   // Hiển thị cột Họ Tên
-            cboDocGia.ValueMember = "MaDocGia";  // Giá trị thực tế là Mã
+            cboDocGia.DataSource = dgBUS.LayTatCaDocGia();
+            cboDocGia.DisplayMember = "HoTen";
+            cboDocGia.ValueMember = "MaDocGia";
 
             // 2. Đổ dữ liệu Sách
-            cboSach.DataSource = sBUS.LayTatCaSach(); // Kiểm tra đúng tên hàm trong SachBUS
+            cboSach.DataSource = sBUS.LayTatCaSach();
             cboSach.DisplayMember = "TenSach";
             cboSach.ValueMember = "MaSach";
 
@@ -129,23 +189,23 @@ namespace QuanLyMuonTraSach_Nhom4
                 }
             }
 
-            // 4. Gọi BUS để thực thi (BUS sẽ gọi sang DAL có chứa Transaction)
+            // 4. Gọi BUS để thực thi (Đã gộp code xử lý trùng lặp)
             if (pmBUS.ThucHienMuonSach(pm, dsChiTiet))
             {
                 MessageBox.Show("Lập phiếu mượn thành công! Số lượng sách trong kho đã được cập nhật.");
-                // Xóa trắng form để làm phiếu mới
-                txtMaPhieu.Clear();
+
+                // Tự nhảy mã mới cho phiếu tiếp theo và xóa bảng
+                txtMaPhieu.Text = pmBUS.TuDongTaoMa();
                 dgvMuonTam.Rows.Clear();
+
+                // Reset lại Form cho sạch sẽ
+                cboDocGia.SelectedIndex = -1;
+                cboSach.SelectedIndex = -1;
+                nmSoLuong.Value = 1;
             }
             else
             {
                 MessageBox.Show("Lỗi: Không thể lập phiếu. Có thể do trùng mã hoặc lỗi hệ thống!");
-            }
-            if (pmBUS.ThucHienMuonSach(pm, dsChiTiet))
-            {
-                MessageBox.Show("Thành công!");
-                txtMaPhieu.Text = pmBUS.TuDongTaoMa(); // Tự nhảy mã mới cho phiếu tiếp theo
-                dgvMuonTam.Rows.Clear();
             }
         }
 
@@ -156,6 +216,9 @@ namespace QuanLyMuonTraSach_Nhom4
             cboSach.SelectedIndex = -1;
             nmSoLuong.Value = 1;
             dgvMuonTam.Rows.Clear();
+
+            // Gọi lại để lấy mã tự động nếu người dùng lỡ tay ấn Hủy
+            txtMaPhieu.Text = pmBUS.TuDongTaoMa();
         }
     }
 }

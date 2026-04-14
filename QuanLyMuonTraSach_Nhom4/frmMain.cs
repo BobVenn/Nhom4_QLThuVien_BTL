@@ -15,10 +15,48 @@ namespace QuanLyMuonTraSach_Nhom4
     {
         // Biến tĩnh để Form Đăng nhập có thể ném dữ liệu vào đây
         public static string UserRole = "";
+
         public frmMain()
         {
             InitializeComponent();
+
+            // GỌI HÀM LÀM ĐẸP NGAY KHI KHỞI TẠO
+            CaiDatGiaoDien();
         }
+
+        // =========================================================
+        // HÀM LÀM ĐẸP GIAO DIỆN CHO FORM CHÍNH (MAIN)
+        // =========================================================
+        private void CaiDatGiaoDien()
+        {
+            // 1. Chỉnh Form nền trắng xám hiện đại, font chữ chuẩn
+            this.BackColor = Color.WhiteSmoke;
+            this.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
+
+            // Tùy chọn: Mở Form Main lên là tự động full màn hình luôn cho ngầu
+            // this.WindowState = FormWindowState.Maximized; 
+
+            // 2. Phù phép thanh MenuStrip thành Navigation Bar hiện đại
+            // Quét tìm MenuStrip trong Form (dựa vào code của bạn, nó tên là menuStrip1)
+            foreach (Control ctrl in this.Controls)
+            {
+                if (ctrl is MenuStrip menu)
+                {
+                    menu.BackColor = Color.FromArgb(41, 57, 85); // Nền xanh navy đậm (rất sang)
+                    menu.ForeColor = Color.White; // Chữ màu trắng
+                    menu.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold); // Chữ to và đậm hơn chút
+                    menu.RenderMode = ToolStripRenderMode.System; // Bỏ hiệu ứng nổi 3D cũ
+                    menu.Padding = new Padding(5, 8, 5, 8); // Cho thanh menu dày lên một chút nhìn cho "thoáng"
+                }
+            }
+
+            // 3. Đảm bảo Panel chứa nội dung có màu nền đồng nhất
+            if (pnContent != null)
+            {
+                pnContent.BackColor = Color.WhiteSmoke;
+            }
+        }
+        // =========================================================
 
         private void thoátToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -57,15 +95,15 @@ namespace QuanLyMuonTraSach_Nhom4
         private void độcGiảToolStripMenuItem_Click(object sender, EventArgs e)
         {
             // 1.Xóa các Form hoặc giao diện cũ đang hiện trong Panel để tránh chồng chéo
-    pnContent.Controls.Clear();
+            pnContent.Controls.Clear();
 
             // 2. Tạo mới Form Độc giả
             frmDocGia f = new frmDocGia();
 
             // 3. Cấu hình Quan Trọng để Form con chui vào Panel
-            f.TopLevel = false;             
+            f.TopLevel = false;
             f.FormBorderStyle = FormBorderStyle.None; // Bỏ khung viền để nó khít với Panel
-            f.Dock = DockStyle.Fill;       
+            f.Dock = DockStyle.Fill;
 
             // 4. Thêm Form Độc giả vào Panel và hiển thị
             pnContent.Controls.Add(f);
@@ -90,7 +128,6 @@ namespace QuanLyMuonTraSach_Nhom4
 
         private void trảSáchToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            
             pnContent.Controls.Clear();
             frmTraSach f = new frmTraSach();
             f.TopLevel = false;
@@ -118,6 +155,7 @@ namespace QuanLyMuonTraSach_Nhom4
 
         private void frmMain_Load(object sender, EventArgs e)
         {
+            // Dòng này rất tốt để test phân quyền lúc đang code
             MessageBox.Show("Quyền hiện tại: " + UserRole);
         }
     }
