@@ -75,9 +75,21 @@ namespace QuanLyMuonTraSach_Nhom4.DAL
                 while (reader.Read())
                 {
                     PhieuMuonDTO pm = new PhieuMuonDTO();
+                    // Đọc mã phiếu
                     pm.MaPhieu = reader.GetString(reader.GetOrdinal("MaPhieu"));
+
+                    // Đọc mã độc giả (Cột này đang bị trống trong ảnh của ông nè)
+                    pm.MaDocGia = reader.GetString(reader.GetOrdinal("MaDocGia"));
+
+                    // Đọc ngày mượn
                     pm.NgayMuon = reader.GetDateTime(reader.GetOrdinal("NgayMuon"));
-                    // ... đọc các cột khác của phiếu mượn ...
+
+                    // Đọc hạn trả (Nhớ kiểm tra kiểu dữ liệu trong DTO là string hay DateTime)
+                    pm.HanTra = reader.GetDateTime(reader.GetOrdinal("HanTra"));
+
+                    // Đọc trạng thái
+                    pm.TrangThai = reader.GetString(reader.GetOrdinal("TrangThai"));
+
                     ds.Add(pm);
                 }
                 reader.Close();
